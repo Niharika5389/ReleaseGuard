@@ -25,3 +25,37 @@ def create_release(release):
 
 def get_all_releases():
     return list(releases.values())
+
+
+# Retrieve a release using its unique ID
+def get_release_by_id(release_id):
+    return releases.get(release_id)
+
+
+# Define the valid next states for each release status
+VALID_TRANSITIONS = {
+    "PENDING": ["VALIDATING"],
+    "VALIDATING": ["APPROVED", "REJECTED"],
+    "APPROVED": ["DEPLOYED"],
+    "REJECTED": [],
+    "DEPLOYED": []
+}
+
+
+# Change a release's status only when the transition is valid
+def update_release_status(release_id, new_status):
+    release = releases.get(release_id)
+
+    if release is None:
+        return None
+
+    current_status = release["status"]
+
+    if new_status not in VALID_TRANSITIONS[current_status]:
+        return False
+
+    release["status"] = new_status
+
+    return release
+
+
